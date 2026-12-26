@@ -1,5 +1,12 @@
 # mpv-build
 
+> **This is the fork [Aroha](https://github.com/asashiki/aroha) links on macOS.** Branch `aroha` is
+> [edde746/mpv-build](https://github.com/edde746/mpv-build) at `101582a` plus two mpv patches from
+> [aroha-anime-engine](https://github.com/asashiki/aroha-anime-engine): `9001` (real-time frame interpolation) and
+> `9002` (Neural Engine upscaling). Only `Libmpv.xcframework` is rebuilt, for macOS, and published under
+> [Releases](https://github.com/asashiki/mpv-build/releases). Every other library is the upstream binary.
+> For any other use, take the upstream repository.
+
 [![mpv](https://img.shields.io/badge/mpv-v0.41.0-blue.svg)](https://github.com/mpv-player/mpv)
 [![ffmpeg](https://img.shields.io/badge/ffmpeg-n8.0.1-blue.svg)](https://github.com/FFmpeg/FFmpeg)
 [![license](https://img.shields.io/github/license/edde746/mpv-build)](https://github.com/edde746/mpv-build/blob/main/LICENSE)

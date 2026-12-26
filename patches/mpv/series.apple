@@ -72,3 +72,6 @@
 # In media mode a redraw while paused (a sub-pos change) shows its subtitles
 # at once: the OSD layer left a sample stamped where the stopped clock stood.
 0057-avfoundation-show-a-paused-redraws-subtitles-at-once.patch
+# Aroha: VideoToolbox frame interpolation filter (--vf=vtinterp)
+9001-aroha-vf-vtinterp.patch
+9002-aroha-reuse-artcnn.patch

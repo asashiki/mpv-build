@@ -26,6 +26,7 @@ let package = Package(
                 .linkedFramework("Accelerate"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("CoreImage"),
+                .linkedFramework("CoreML", .when(platforms: [.macOS])),
                 .linkedFramework("CoreMedia"),
                 .linkedFramework("CoreVideo"),
                 .linkedFramework("Metal"),
@@ -204,8 +205,10 @@ let package = Package(
 
         .binaryTarget(
             name: "Libmpv",
-            url: "https://github.com/edde746/mpv-build/releases/download/binaries-c7b7e537df16/Libmpv-a6a92e1187d9.xcframework.zip",
-            checksum: "f701c5a5554e372bf7c6d825d069aaa84db24ae63a3656d3d04d3be1ddb84498"
+            // Aroha: libmpv with patches 9001 and 9002, macOS only. Built from this branch with
+            // make build platform=macos libs=libmpv use-prebuilt
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-1/Libmpv.xcframework.zip",
+            checksum: "ffc93731da1fa0da0b752c86187b063a68ffaf4f304789408be7dddd36cc6d40"
         ),
         //AUTO_GENERATE_TARGETS_END//
     ]
