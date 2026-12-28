@@ -32,6 +32,58 @@ path. To run them against a local `make build`, point the binary targets in
 Do not commit that edit: `keys.py verify` requires `Package.swift` to match
 `artifacts.json`.
 
+On CommandLineTools-only macOS hosts (without full `Xcode.app`),
+`BaseBuild.buildXCFramework` automatically falls back to assembling the
+standard `XFWK 1.0` `.xcframework` bundle and `Info.plist` directly when
+`/usr/bin/xcodebuild -version` is unavailable.
+
+## FFmpeg `n8.0.4` Pin, Slimming, and Cache Keys
+
+- **Pin & backports**: `versions.json` pins `components.ffmpeg` to the official
+  PGP-signed `n8.0.4` tag (`254f19d922331abe208bd4f0b7df0fb0d493fd4a`).
+  `series.common` rebases `0035`, `0080`, and `0081` onto `n8.0.4` (preserving
+  upstream TLS IP-literal SAN pinning, RFC 6066 SNI suppression, and HTTP
+  security fixes including `s->host`, cookie binding, redirect whitelist,
+  `max_redirects`, and CRLF checks), and adds three ASan-verified post-`n8.0.4`
+  `release/8.0` security backports to drop on `n8.0.5`:
+  - `0082-hevc-ps-reject-zero-layer-id.patch` (`avcodec/hevc/ps.c` UAF)
+  - `0083-hevc-mvs-collocated-sps-layout.patch` (`avcodec/hevc/mvs.c` OOB read)
+  - `0084-prores-raw-parser-init-poutbuf.patch` (`avcodec/prores_raw_parser.c` UAF)
+- **Apple slimming (`BuildFFMPEG` in `Sources/BuildScripts/XCFrameworkBuild/main.swift`)**:
+  - Removes `brew install sdl2` and the macOS `--enable-ffplay --enable-sdl2`
+    branch; passes `--disable-programs`, `--disable-sdl2`, and
+    `--disable-libxcb`.
+  - Enables system `bzlib` and `iconv` (already linked in `Package.swift`
+    alongside `zlib`; `CONFIG_LZMA=0` stays off).
+  - Restricts encoders to `mjpeg,png` and muxers to `spdif`.
+  - Disables `rtsp,rtp,sdp,sap` demuxers so `rtp`/`srtp` protocols cannot be
+    re-enabled through `rtsp_demuxer -> rtpdec`, and restricts protocols to
+    `async,cache,concat,concatf,crypto,data,fd,file,hls,http,httpproxy,https,pipe,subfile,tcp,tls,udp`
+    (`udp` stays enabled on `n8.0.4` because `tls_openssl.c` lacks post-`8.0.4`
+    `CONFIG_UDP_PROTOCOL` guards).
+  - Restricts BSFs to
+    `aac_adtstoasc,av1_metadata,extract_extradata,h264_metadata,h264_mp4toannexb,hevc_metadata,hevc_mp4toannexb,vp9_metadata`
+    (`configure` auto-retains `av1_frame_merge`, `evc_frame_merge`,
+    `media100_to_mjpegb`, and `vp9_superframe_split`).
+  - Prunes unused `*_vulkan` and `ffplay` filters while keeping deinterlace/IVTC
+    (`fieldmatch`, `decimate`, `bwdif`, `yadif`), transforms, audio filters,
+    `ass`/`subtitles`, and `libplacebo`.
+- **Header hygiene**: `BuildFFMPEG.frameworkExcludeHeaders("Libavutil")`
+  excludes `hwcontext_amf`, `hwcontext_amf_internal`, and `hwcontext_oh`, so
+  Swift consumers importing `Libavutil` need no external AMF stub headers.
+- **Dependency-aware cache keys (`scripts/keys.py`)**: for the Apple group,
+  `libmpv`'s `key_inputs` folds in `libass` and `FFmpeg` keys (`dep=libass:...`,
+  `dep=FFmpeg:...`), so header/pin/patch changes in either invalidate `libmpv`
+  instead of pairing old headers with new frameworks.
+- **Contract verification**:
+
+```bash
+bash scripts/test_apple_ffmpeg_contract.sh --require-built
+```
+
+Without `--require-built`, the script skips cleanly when `dist/release/xcframework/`
+has not been built yet.
+
 ## Static pkg-config consumers
 
 Configure the install paths in `pkgconfig-example` and select an Xcode

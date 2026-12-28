@@ -209,6 +209,7 @@ header says what it covers. "PR" is `ci.yml`, "main" is `publish.yml`.
 | `test_keys.sh` | `keys.py`: content keys, `stale`, `verify`, recording and publishing | PR, main |
 | `test_symbols.sh` | `symbols.py`: ELF, PE and PDB identities, matching, reproducible zips | PR, main |
 | `test_apple_merge.sh` | `merge_xcframeworks.py` writes byte-identical zips twice (macOS) | main |
+| `test_apple_ffmpeg_contract.sh` | Apple FFmpeg + Libmpv joint ABI, attack-surface, decoder, and modulemap contract against built macOS XCFrameworks (`--require-built` enforces) | manual |
 | `test_build_date.sh <asset>...` | no file in a release asset carries its build's clock; every build leg runs it before upload | main, android.yml |
 | `test_build_process.sh` | the Swift driver's process launch: output capture and exit codes | main |
 | `platforms/linux/test.sh` | the linux driver's build plan and configure flags, all tools stubbed | PR |
