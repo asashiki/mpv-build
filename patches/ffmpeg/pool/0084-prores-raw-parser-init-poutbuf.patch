@@ -1,0 +1,33 @@
+From: Michael Niedermayer <michael@niedermayer.cc>
+Date: Sat, 28 Nov 2026 07:33:19 +0100
+Subject: [PATCH] avcodec/prores_raw_parser: set poutbuf* before the first return
+
+Fixes: use after free (ANT-2026-4FKP4FI7)
+Post-n8.0.4 release/8.0 backport (4b89e8045f); drop on n8.0.5.
+
+diff --git a/libavcodec/prores_raw_parser.c b/libavcodec/prores_raw_parser.c
+index fca3ec37fb..6a2e3907cd 100644
+--- a/libavcodec/prores_raw_parser.c
++++ b/libavcodec/prores_raw_parser.c
+@@ -27,6 +27,10 @@ static int prores_raw_parse(AVCodecParserContext *s, AVCodecContext *avctx,
+ {
+     GetByteContext gb;
+ 
++    /* This parser only performs analysis */
++    *poutbuf      = buf;
++    *poutbuf_size = buf_size;
++
+     switch (avctx->codec_tag) {
+     case 0:
+         break;
+@@ -73,10 +77,6 @@ static int prores_raw_parse(AVCodecParserContext *s, AVCodecContext *avctx,
+     s->field_order = AV_FIELD_PROGRESSIVE;
+     s->picture_structure = AV_PICTURE_STRUCTURE_FRAME;
+ 
+-    /* This parser only performs analysis */
+-    *poutbuf      = buf;
+-    *poutbuf_size = buf_size;
+-
+     return buf_size;
+ }
+ 

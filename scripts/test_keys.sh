@@ -349,7 +349,8 @@ with tempfile.TemporaryDirectory() as tmp:
     write_versions(repo, versions)
     check(keys(repo) == before, "an android override must not move apple keys")
 
-    # An apple override moves exactly the overridden component's key.
+    # An apple override moves the overridden component's key (and libmpv,
+    # which compiles against libass and FFmpeg headers).
     versions = json.loads(json.dumps(VERSIONS))
     versions["components"]["libass"]["overrides"]["apple"] = {
         "version": "0.18.4",
@@ -358,7 +359,18 @@ with tempfile.TemporaryDirectory() as tmp:
     write_versions(repo, versions)
     overridden = keys(repo)
     check(before["libass"] != overridden["libass"], "an apple override must move libass's key")
-    check(before["libmpv"] == overridden["libmpv"], "an apple libass override only moves libass")
+    check(before["libmpv"] != overridden["libmpv"], "an apple libass override must invalidate libmpv")
+    check(before["FFmpeg"] == overridden["FFmpeg"], "an apple libass override must not move FFmpeg")
+
+    # An FFmpeg pin bump moves FFmpeg and libmpv, leaving libass untouched.
+    versions = json.loads(json.dumps(VERSIONS))
+    versions["components"]["ffmpeg"]["version"] = "n8.0.4"
+    versions["components"]["ffmpeg"]["ref"] = "n8.0.4"
+    write_versions(repo, versions)
+    ffmpeg_bumped = keys(repo)
+    check(before["FFmpeg"] != ffmpeg_bumped["FFmpeg"], "an ffmpeg pin bump must move FFmpeg's key")
+    check(before["libmpv"] != ffmpeg_bumped["libmpv"], "an ffmpeg pin bump must invalidate libmpv")
+    check(before["libass"] == ffmpeg_bumped["libass"], "an ffmpeg pin bump must not move libass's key")
 
     # A base pin bump moves exactly that component's key.
     versions = json.loads(json.dumps(VERSIONS))
@@ -368,6 +380,7 @@ with tempfile.TemporaryDirectory() as tmp:
     bumped = keys(repo)
     check(before["libmpv"] != bumped["libmpv"], "an mpv pin bump must move libmpv's key")
     check(before["libass"] == bumped["libass"], "an mpv pin bump must not move libass's key")
+    check(before["FFmpeg"] == bumped["FFmpeg"], "an mpv pin bump must not move FFmpeg's key")
 
     # An archive override's key is the bytes it fetches. `resolved_pins` folds
     # the override over the base entry, so before 9b6c68d the base git pin's

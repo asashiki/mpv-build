@@ -361,9 +361,6 @@ private class BuildFFMPEG: BaseBuild {
         if Utility.shell("which nasm") == nil {
             Utility.shell("brew install nasm")
         }
-        if Utility.shell("which sdl2-config") == nil {
-            Utility.shell("brew install sdl2")
-        }
 
         let lldbFile = URL.currentDirectory + "LLDBInitFile"
         try? FileManager.default.removeItem(at: lldbFile)
@@ -487,16 +484,7 @@ private class BuildFFMPEG: BaseBuild {
             arguments.append("--enable-neon")
             arguments.append("--enable-asm")
         }
-        if platform == .macos, arch.executable {
-            arguments.append("--enable-ffplay")
-            arguments.append("--enable-sdl2")
-            arguments.append("--enable-decoder=rawvideo")
-            arguments.append("--enable-filter=color")
-            arguments.append("--enable-filter=lut")
-            arguments.append("--enable-filter=testsrc")
-        } else {
-            arguments.append("--disable-programs")
-        }
+        arguments.append("--disable-programs")
         //        if platform == .isimulator || platform == .tvsimulator {
         //            arguments.append("--assert-level=1")
         //        }
@@ -533,6 +521,7 @@ private class BuildFFMPEG: BaseBuild {
             return ["xvmc", "vdpau", "qsv", "dxva2", "d3d11va", "d3d12va"]
         } else if framework == "Libavutil" {
             return [
+                "hwcontext_amf", "hwcontext_amf_internal", "hwcontext_oh",
                 "hwcontext_vulkan", "hwcontext_vdpau", "hwcontext_vaapi", "hwcontext_qsv",
                 "hwcontext_opencl", "hwcontext_dxva2", "hwcontext_d3d11va", "hwcontext_d3d12va",
                 "hwcontext_cuda",
@@ -545,8 +534,9 @@ private class BuildFFMPEG: BaseBuild {
     private let ffmpegConfiguers = [
         // Configuration options:
         "--disable-armv5te", "--disable-armv6", "--disable-armv6t2",
-        "--disable-bzlib", "--disable-gray", "--disable-iconv", "--disable-linux-perf",
-        "--disable-shared", "--disable-small", "--disable-symver", "--disable-xlib",
+        "--disable-gray", "--disable-linux-perf",
+        "--disable-shared", "--disable-small", "--disable-symver",
+        "--disable-xlib", "--disable-libxcb", "--disable-sdl2",
         "--enable-cross-compile", "--enable-libxml2",
         "--enable-optimizations", "--enable-pic", "--enable-runtime-cpudetect", "--enable-static",
         "--enable-thumb", "--enable-version3",
@@ -574,51 +564,36 @@ private class BuildFFMPEG: BaseBuild {
         "--disable-d3d11va", "--disable-d3d12va", "--disable-dxva2", "--disable-vaapi",
         "--disable-vdpau",
         // Individual component options:
-        // ,"--disable-everything"
         // ./configure --list-muxers
-        "--enable-muxers",
+        "--disable-muxers",
+        "--enable-muxer=spdif",
         // ./configure --list-encoders
-        "--enable-encoders",
-        // ./configure --list-protocols
-        "--enable-protocols",
+        "--disable-encoders",
+        "--enable-encoder=mjpeg,png",
         // ./configure --list-demuxers
         "--enable-demuxers",
+        // Without disabling rtsp/rtp/sdp/sap, rtsp_demuxer->rtpdec silently
+        // re-enables rtp_protocol (and srtp) even under --disable-protocols.
+        "--disable-demuxer=rtsp,rtp,sdp,sap",
+        // ./configure --list-protocols
+        // Keep udp enabled on n8.0.4: tls_openssl.c lacks post-8.0.4
+        // CONFIG_UDP_PROTOCOL guards (820c23e4fb + 0be2edcb7b).
+        "--disable-protocols",
+        "--enable-protocol=async,cache,concat,concatf,crypto,data,fd,file,hls,http,httpproxy,https,pipe,subfile,tcp,tls,udp",
         // ./configure --list-bsfs
-        "--enable-bsfs",
+        // configure's enable_deep_weak also retains vp9_superframe_split,
+        // av1_frame_merge, evc_frame_merge, and media100_to_mjpegb.
+        "--disable-bsfs",
+        "--enable-bsf=aac_adtstoasc,av1_metadata,extract_extradata,h264_metadata,h264_mp4toannexb,hevc_metadata,hevc_mp4toannexb,vp9_metadata",
         // ./configure --list-decoders
         "--enable-decoders",
 
         // ./configure --list-filters
         "--disable-filters",
-        "--enable-filter=crop",
-        "--enable-filter=acompressor",
-        "--enable-filter=aformat", "--enable-filter=amix", "--enable-filter=anull",
-        "--enable-filter=aresample",
-        "--enable-filter=areverse", "--enable-filter=asetrate", "--enable-filter=atempo",
-        "--enable-filter=atrim",
-        "--enable-filter=bwdif", "--enable-filter=decimate", "--enable-filter=delogo",
-        "--enable-filter=equalizer", "--enable-filter=estdif",
-        "--enable-filter=fieldmatch",
-        "--enable-filter=firequalizer", "--enable-filter=format", "--enable-filter=fps",
-        "--enable-filter=hflip", "--enable-filter=hwdownload", "--enable-filter=hwmap",
-        "--enable-filter=hwupload",
-        "--enable-filter=idet", "--enable-filter=lenscorrection", "--enable-filter=lut*",
-        "--enable-filter=negate", "--enable-filter=null",
-        "--enable-filter=overlay",
-        "--enable-filter=palettegen", "--enable-filter=paletteuse", "--enable-filter=pan",
-        "--enable-filter=rotate",
-        "--enable-filter=scale", "--enable-filter=setpts", "--enable-filter=superequalizer",
-        "--enable-filter=transpose", "--enable-filter=trim",
-        "--enable-filter=vflip", "--enable-filter=volume", "--enable-filter=loudnorm",
-        "--enable-filter=w3fdif",
-        "--enable-filter=yadif",
-        "--enable-filter=avgblur_vulkan", "--enable-filter=blend_vulkan",
-        "--enable-filter=bwdif_vulkan",
-        "--enable-filter=chromaber_vulkan", "--enable-filter=flip_vulkan",
-        "--enable-filter=gblur_vulkan",
-        "--enable-filter=hflip_vulkan", "--enable-filter=nlmeans_vulkan",
-        "--enable-filter=overlay_vulkan",
-        "--enable-filter=vflip_vulkan", "--enable-filter=xfade_vulkan",
+        // Video filters (core + deinterlace/IVTC + hwtransfer + transforms)
+        "--enable-filter=bwdif,crop,decimate,estdif,fieldmatch,format,fps,hflip,hwdownload,hwmap,hwupload,idet,null,overlay,rotate,scale,setpts,transpose,trim,vflip,w3fdif,yadif",
+        // Audio filters (core + dynamics/EQ/speed/routing)
+        "--enable-filter=acompressor,aformat,amix,anull,aresample,areverse,asetrate,atempo,atrim,equalizer,firequalizer,loudnorm,pan,superequalizer,volume",
     ]
 
 }

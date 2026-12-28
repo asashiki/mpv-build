@@ -28,11 +28,11 @@
     },
     "ffmpeg": {
       "kind": "git",
-      "version": "n8.0.1",
+      "version": "n8.0.4",
       "url": "https://github.com/FFmpeg/FFmpeg",
-      "ref": "n8.0.1",
-      "commit": "894da5ca7d742e4429ffb2af534fcda0103ef593",
-      "provenance": "Tag carried over from main.swift; commit is the annotated tag's dereferenced target, resolved 2026-09-01 with `git ls-remote https://github.com/FFmpeg/FFmpeg 'refs/tags/n8.0.1*'` (peeled ^{} line).",
+      "ref": "n8.0.4",
+      "commit": "254f19d922331abe208bd4f0b7df0fb0d493fd4a",
+      "provenance": "Upgraded from n8.0.1 to n8.0.4; commit is the annotated tag ea8369e43d275b6345ed6624917bf6c878ae1707's dereferenced target, resolved 2026-12-28 with `git ls-remote https://github.com/FFmpeg/FFmpeg 'refs/tags/n8.0.4*'` (peeled ^{} line).",
       "platforms": [
         "apple",
         "android",

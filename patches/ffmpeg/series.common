@@ -1,5 +1,5 @@
 # Patches applied on every platform, before series.<platform>, to the one
-# n8.0.1 pin all four groups build. Promote a per-platform patch here once a
+# n8.0.4 pin all four groups build. Promote a per-platform patch here once a
 # second platform needs the same pool file, instead of copying it into another
 # series -- the pool entry stays the single source of truth and the resolved
 # order stays series.common first.
@@ -39,3 +39,8 @@
 # set, which mpv patch 0241 does for http(s). After 0023, which they build on.
 0080-http-persistent-range-requests.patch
 0081-http-reuse-a-connection-only-when-safe.patch
+# Post-n8.0.4 release/8.0 security backports (ASan-verified upstream); drop
+# once the pin moves to n8.0.5 or later.
+0082-hevc-ps-reject-zero-layer-id.patch
+0083-hevc-mvs-collocated-sps-layout.patch
+0084-prores-raw-parser-init-poutbuf.patch

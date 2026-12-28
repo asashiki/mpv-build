@@ -61,12 +61,11 @@ index 029023d..6a1f7ec 100644
  #define HTTP_SINGLE   1
  #define HTTP_MUTLI    2
  #define MAX_DATE_LEN  19
-@@ -157,6 +160,7 @@ typedef struct HTTPContext {
+@@ -157,5 +160,6 @@ typedef struct HTTPContext {
      int nb_redirects;
      int64_t sum_latency; /* divide by nb_requests */
      int64_t max_latency;
 +    int64_t last_io; /* av_gettime_relative() of the last reply or body data */
-     int max_redirects;
      uint64_t oc_filesize; /* Complete size (200 Content-Length or Content-Range total) */
      int end_of_resource; /* The end of an unknown-size resource was reached */
 @@ -1527,7 +1531,10 @@ static int http_read_header(URLContext *h)

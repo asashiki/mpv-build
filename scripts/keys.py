@@ -655,6 +655,11 @@ def key_inputs(root: Path, group: Group, artifact: str) -> str:
         text.append("component=spatialaudiobridge")
         text.extend(_pin_lines(resolved_pins(load_versions(root), "spatialaudiobridge", group.name)))
         text.append(f"spatial-driver={_sha256_file(root / 'scripts/build_spatial.py')}")
+        # libmpv compiles against libass and FFmpeg headers, so a pin or patch
+        # change in either must invalidate libmpv too instead of pairing a
+        # libmpv built against old headers with new frameworks.
+        for dep in ("libass", "FFmpeg"):
+            text.append(f"dep={dep}:{library_key(root, group, dep)}")
     text += [
         # Every build is GPL: the apple driver hardcodes --enable-gpl/-Dgpl=true
         # and the group.json builds have no flag matrix, so these two lines are

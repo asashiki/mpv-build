@@ -538,27 +538,85 @@ class BaseBuild {
                     frameworkGenerated[platform] = frameworkPath
                 }
             }
-            try buildXCFramework(name: framework, paths: Array(frameworkGenerated.values))
+            try buildXCFramework(name: framework, frameworksByPlatform: frameworkGenerated)
         }
     }
 
-    private func buildXCFramework(name: String, paths: [String]) throws {
-        if paths.isEmpty {
+    private func buildXCFramework(name: String, frameworksByPlatform: [PlatformType: String]) throws {
+        if frameworksByPlatform.isEmpty {
             return
         }
 
-        var arguments = ["-create-xcframework"]
-        for frameworkPath in paths {
-            arguments.append("-framework")
-            arguments.append(frameworkPath)
-        }
-        arguments.append("-output")
         let XCFrameworkFile = self.xcframeworkDirectoryURL + [name + ".xcframework"]
-        arguments.append(XCFrameworkFile.path)
         if FileManager.default.fileExists(atPath: XCFrameworkFile.path) {
             try? FileManager.default.removeItem(at: XCFrameworkFile)
         }
-        try Utility.launch(path: "/usr/bin/xcodebuild", arguments: arguments)
+
+        // Prefer Xcode's `xcodebuild -create-xcframework` when full Xcode is active.
+        if Utility.shell("/usr/bin/xcodebuild -version >/dev/null 2>&1") != nil {
+            var arguments = ["-create-xcframework"]
+            for frameworkPath in frameworksByPlatform.values {
+                arguments.append("-framework")
+                arguments.append(frameworkPath)
+            }
+            arguments.append("-output")
+            arguments.append(XCFrameworkFile.path)
+            try Utility.launch(path: "/usr/bin/xcodebuild", arguments: arguments)
+            return
+        }
+
+        // CommandLineTools-only macOS hosts lack `xcodebuild`; assemble the
+        // standard XFWK 1.0 layout directly so local builds still succeed.
+        print("xcodebuild unavailable (CommandLineTools-only host); assembling \(name).xcframework directly")
+        try FileManager.default.createDirectory(at: XCFrameworkFile, withIntermediateDirectories: true, attributes: nil)
+        var availableLibraries: [[String: Any]] = []
+        for platform in frameworksByPlatform.keys.sorted(by: { $0.frameworkName < $1.frameworkName }) {
+            guard let frameworkPath = frameworksByPlatform[platform] else { continue }
+            let sliceDir = XCFrameworkFile + platform.frameworkName
+            let destFramework = sliceDir + "\(name).framework"
+            try FileManager.default.createDirectory(at: sliceDir, withIntermediateDirectories: true, attributes: nil)
+            try FileManager.default.copyItem(at: URL(fileURLWithPath: frameworkPath), to: destFramework)
+
+            let binaryPath = platform == .macos
+                ? "\(name).framework/Versions/A/\(name)"
+                : "\(name).framework/\(name)"
+            var entry: [String: Any] = [
+                "BinaryPath": binaryPath,
+                "LibraryIdentifier": platform.frameworkName,
+                "LibraryPath": "\(name).framework",
+                "SupportedArchitectures": platform.architectures.map(\.rawValue),
+            ]
+            switch platform {
+            case .macos:
+                entry["SupportedPlatform"] = "macos"
+            case .ios:
+                entry["SupportedPlatform"] = "ios"
+            case .isimulator:
+                entry["SupportedPlatform"] = "ios"
+                entry["SupportedPlatformVariant"] = "simulator"
+            case .maccatalyst:
+                entry["SupportedPlatform"] = "ios"
+                entry["SupportedPlatformVariant"] = "maccatalyst"
+            case .tvos:
+                entry["SupportedPlatform"] = "tvos"
+            case .tvsimulator:
+                entry["SupportedPlatform"] = "tvos"
+                entry["SupportedPlatformVariant"] = "simulator"
+            case .xros:
+                entry["SupportedPlatform"] = "xros"
+            case .xrsimulator:
+                entry["SupportedPlatform"] = "xros"
+                entry["SupportedPlatformVariant"] = "simulator"
+            }
+            availableLibraries.append(entry)
+        }
+        let plist: [String: Any] = [
+            "AvailableLibraries": availableLibraries,
+            "CFBundlePackageType": "XFWK",
+            "XCFrameworkFormatVersion": "1.0",
+        ]
+        let plistData = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        try plistData.write(to: XCFrameworkFile + "Info.plist")
     }
 
     func createFramework(framework: String, platform: PlatformType) throws -> String? {
