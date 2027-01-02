@@ -75,3 +75,5 @@
 # Aroha: VideoToolbox frame interpolation filter (--vf=vtinterp)
 9001-aroha-vf-vtinterp.patch
 9002-aroha-reuse-artcnn.patch
+# On a phone the app decides whether it records.
+9003-aroha-leave-the-audio-session-to-the-app.patch

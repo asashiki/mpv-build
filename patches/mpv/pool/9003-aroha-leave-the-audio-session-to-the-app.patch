@@ -1,0 +1,88 @@
+Aroha: on a phone the audio session belongs to the app. Friends talk over the
+film there, which needs a category that records; mpv set its own with every
+file, and ended the session with every file, which cut the conversation off.
+mpv still activates it, now also when playing goes on after an interruption.
+
+diff --git a/audio/out/ao_audiounit.m b/audio/out/ao_audiounit.m
+index fbbfd6b..86a9eba 100644
+--- a/audio/out/ao_audiounit.m
++++ b/audio/out/ao_audiounit.m
+@@ -120,13 +120,8 @@ static bool init_audiounit(struct ao *ao)
+ 
+     MP_VERBOSE(ao, "max channels: %ld, requested: %d\n", maxChannels, (int)ao->channels.num);
+ 
+-    AVAudioSessionCategoryOptions options = 0;
+-    if (!(ao->init_flags & AO_INIT_EXCLUSIVE)) {
+-        options |= AVAudioSessionCategoryOptionMixWithOthers;
+-    }
+-
+-    [instance setCategory:AVAudioSessionCategoryPlayback withOptions:options error:nil];
+-    [instance setMode:AVAudioSessionModeMoviePlayback error:nil];
++    // The category, the mode and the end of the session are the app's: it may
++    // be recording, or playing something of its own.
+     [instance setActive:YES error:nil];
+     [instance setPreferredOutputNumberOfChannels:prefChannels error:nil];
+ 
+@@ -227,6 +222,8 @@ static void start(struct ao *ao)
+     struct priv *p = ao->priv;
+     AVAudioSession *instance = AVAudioSession.sharedInstance;
+ 
++    // An interruption ends the session.
++    [instance setActive:YES error:nil];
+     p->device_latency = [instance outputLatency];
+ 
+     OSStatus err = AudioOutputUnitStart(p->audio_unit);
+@@ -239,11 +236,6 @@ static void uninit(struct ao *ao)
+     AudioOutputUnitStop(p->audio_unit);
+     AudioUnitUninitialize(p->audio_unit);
+     AudioComponentInstanceDispose(p->audio_unit);
+-
+-    [AVAudioSession.sharedInstance
+-        setActive:NO
+-        withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
+-        error:nil];
+ }
+ 
+ static int init(struct ao *ao)
+diff --git a/audio/out/ao_avfoundation.m b/audio/out/ao_avfoundation.m
+index f583a8b..2258355 100644
+--- a/audio/out/ao_avfoundation.m
++++ b/audio/out/ao_avfoundation.m
+@@ -1173,8 +1173,7 @@ static int init(struct ao *ao)
+ 
+ #if TARGET_OS_IPHONE
+     AVAudioSession *instance = AVAudioSession.sharedInstance;
+-    [instance setCategory:AVAudioSessionCategoryPlayback error:nil];
+-    [instance setMode:AVAudioSessionModeMoviePlayback error:nil];
++    // The category, the mode and the end of the session are the app's.
+ #if HAVE_MACOS_12_FEATURES
+     if (@available(tvOS 15.0, iOS 15.0, *)) {
+         if (spdif || ao->channels.num > 2)
+@@ -1398,13 +1397,6 @@ error:
+     if (p->queue) dispatch_release(p->queue);
+     if (p->format_description) CFRelease(p->format_description);
+ 
+-#if TARGET_OS_IPHONE
+-    [AVAudioSession.sharedInstance setActive:NO
+-        withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
+-        error:nil
+-    ];
+-#endif
+-
+     return CONTROL_ERROR;
+ }
+ 
+@@ -1448,13 +1440,6 @@ static void uninit(struct ao *ao)
+         [[NSNotificationCenter defaultCenter] removeObserver:p->observer];
+         [p->observer release];
+     }
+-
+-#if TARGET_OS_IPHONE
+-    [AVAudioSession.sharedInstance setActive:NO
+-        withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
+-        error:nil
+-    ];
+-#endif
+ }
+ 
+ #define OPT_BASE_STRUCT struct priv
