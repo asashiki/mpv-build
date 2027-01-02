@@ -157,38 +157,38 @@ let package = Package(
 
         .binaryTarget(
             name: "Libavcodec",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libavcodec.xcframework.zip",
-            checksum: "9c1afe266402f00be45a256b367a5a9b08ef9ead0c33c5afe6690d2f7bc868d7"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libavcodec.xcframework.zip",
+            checksum: "ab6b69f2c080ec29f087740bad8215e1552ba810f0bbf3143554bafe0ae8040a"
         ),
         .binaryTarget(
             name: "Libavdevice",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libavdevice.xcframework.zip",
-            checksum: "fc6d07da094cdddf439156abff84c59a4e4107156137652b20c1cdc7ea6e22a0"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libavdevice.xcframework.zip",
+            checksum: "589c1c8f41285cb22ef60105ec551d734f5774b6ac99b80c06b718650f6d7474"
         ),
         .binaryTarget(
             name: "Libavformat",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libavformat.xcframework.zip",
-            checksum: "87adb14ede51864443436011095bc6b9881ef2c657f07070603c3481e1044d79"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libavformat.xcframework.zip",
+            checksum: "83ec20278d30d6fbdcec6c6d553decae6b4753eacbbb0fe809b690080f65e4b6"
         ),
         .binaryTarget(
             name: "Libavfilter",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libavfilter.xcframework.zip",
-            checksum: "d4f89d3220327faea5629b9a2c284f12f9f7207090c2cda8a6b9d26cb6608a3f"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libavfilter.xcframework.zip",
+            checksum: "e9859dc72b84fd77b4b60bdab6f7180c1b9086282a7e3aa5f975165d50df3d65"
         ),
         .binaryTarget(
             name: "Libavutil",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libavutil.xcframework.zip",
-            checksum: "4277b530c8c5c9d043b73cbb1434f45aab8e2a95e14381e2c0fa0f269ead2b12"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libavutil.xcframework.zip",
+            checksum: "34541b55930c0cc417f42a9b71c3175abc25749e2f1f16df27daeee4cefb985f"
         ),
         .binaryTarget(
             name: "Libswresample",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libswresample.xcframework.zip",
-            checksum: "eb0e37f1cfc613b4db6e5fe36738ba87bef908619558e8382241650c49fd49bc"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libswresample.xcframework.zip",
+            checksum: "ff047607ce3d98d95119bbe8937ec6f6441fe03f9423e36d10598da79e84adfa"
         ),
         .binaryTarget(
             name: "Libswscale",
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libswscale.xcframework.zip",
-            checksum: "a55a9c4a59a8ee78585d4562176e5f877884dc231ad1e72d559d620af9fe6f32"
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libswscale.xcframework.zip",
+            checksum: "a89dee4ff12b48ebc6aaad12870e29ccfabf35c5ea145e1cf8e29bc05557047d"
         ),
 
         .binaryTarget(
@@ -205,10 +205,10 @@ let package = Package(
 
         .binaryTarget(
             name: "Libmpv",
-            // Aroha: libmpv with patches 9001 and 9002, and the FFmpeg libraries above. macOS on Apple silicon only.
-            // Built from this branch with make build platform=macos libs=FFmpeg,libmpv use-prebuilt
-            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-2/Libmpv.xcframework.zip",
-            checksum: "ba76f7d6fc7101190c86462c2b3e4d92097155d03a88ebe16cb12735ed0986fe"
+            // Aroha: libmpv with patches 9001 to 9003, and the FFmpeg libraries above. macOS and iOS on Apple silicon, no simulator.
+            // Built with libs=FFmpeg,libmpv use-prebuilt, each platform on its own. The macOS half is that of aroha-0.41.0-2.
+            url: "https://github.com/asashiki/mpv-build/releases/download/aroha-0.41.0-3/Libmpv.xcframework.zip",
+            checksum: "0cfecba1b94b283546a17a921310f0ba96d3a80c818b43e34631ff396da1ca8e"
         ),
         //AUTO_GENERATE_TARGETS_END//
     ]
